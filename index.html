@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Analog Clock</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020617">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .clock {
+    width: 280px;
+    height: 280px;
+    border: 6px solid #e5e7eb;
+    border-radius: 50%;
+    position: relative;
+    background: #020617;
+    box-shadow: 0 0 40px rgba(255,255,255,0.1);
+  }
+
+  .center {
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  .hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom;
+    transform: translateX(-50%);
+    background: #fff;
+    border-radius: 10px;
+  }
+
+  .hour { width: 6px; height: 70px; }
+  .minute { width: 4px; height: 100px; }
+  .second { width: 2px; height: 120px; }
+
+  .hint {
+    position: fixed;
+    bottom: 15px;
+    color: #cbd5f5;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="clock" onclick="goFullScreen()">
+  <div class="hand hour" id="hour"></div>
+  <div class="hand minute" id="minute"></div>
+  <div class="hand second" id="second"></div>
+  <div class="center"></div>
+</div>
+
+<div class="hint">اضغط للدخول ملء الشاشة</div>
+
+<script>
+/* تسجيل Service Worker (مهم جدًا للتثبيت) */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js");
+  });
+}
+
+/* الساعة */
+function updateClock() {
+  const now = new Date();
+  const s = now.getSeconds();
+  const m = now.getMinutes();
+  const h = now.getHours();
+
+  document.getElementById("second").style.transform =
+    `translateX(-50%) rotate(${s * 6}deg)`;
+
+  document.getElementById("minute").style.transform =
+    `translateX(-50%) rotate(${m * 6 + s * 0.1}deg)`;
+
+  document.getElementById("hour").style.transform =
+    `translateX(-50%) rotate(${(h % 12) * 30 + m * 0.5}deg)`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+/* Fullscreen */
+function goFullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+</script>
+
+</body>
+</html>
